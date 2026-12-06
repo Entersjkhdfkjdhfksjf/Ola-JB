@@ -33,6 +33,13 @@ final class ScooterClient {
 
     func connect(timeoutSeconds: Int64 = 8) async throws {
         close()
+        if host.lowercased().hasPrefix("fe80"), !host.contains("%") {
+            throw ClientError.commandFailed(
+                "Link-local address needs a zone -- add %<interface>, e.g. " +
+                "fe80::...%en0 on Wi-Fi, or %ap0 if this iPhone is hosting the " +
+                "hotspot. Use \"Scan for scooter\" instead if you don't know the " +
+                "interface name -- it tries every live one automatically.")
+        }
         let group = MultiThreadedEventLoopGroup(numberOfThreads: 1)
         self.group = group
         let ch = try GRPCChannelPool.with(
